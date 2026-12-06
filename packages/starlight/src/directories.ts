@@ -1,4 +1,13 @@
-import { mkdir, writeFile, readFile, rename, rm } from "node:fs/promises";
+import {
+  mkdir,
+  writeFile,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  rmdir,
+  unlink,
+} from "node:fs/promises";
 import { watch } from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
@@ -24,21 +33,76 @@ async function waitForDirectoryChange(
   });
 }
 
+async function removeEmptyDirectoryLock(lock: string): Promise<void> {
+  try {
+    await rmdir(lock);
+  } catch (error) {
+    if (
+      !["ENOENT", "EEXIST", "ENOTEMPTY"].includes(
+        (error as NodeJS.ErrnoException).code ?? "",
+      )
+    )
+      throw error;
+  }
+}
+
+async function releaseDirectoryLock(
+  lock: string,
+  marker: string,
+): Promise<void> {
+  try {
+    await unlink(path.join(lock, marker));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    throw error;
+  }
+  // A contender can acquire an empty directory on POSIX. Do not remove
+  // its newly published ownership marker when cleaning up this lock.
+  await removeEmptyDirectoryLock(lock);
+}
+
+async function reapStaleDirectoryLock(lock: string): Promise<void> {
+  try {
+    const marker = (await readdir(lock)).find((name) =>
+      /^(?:owner|owner-[0-9a-f-]{36})\.json$/.test(name),
+    );
+    if (!marker) {
+      // A process might have exited between unlinking its marker and rmdir.
+      // rmdir also leaves a new owner alone if one arrived in the meantime.
+      await removeEmptyDirectoryLock(lock);
+      return;
+    }
+    const owner = JSON.parse(
+      await readFile(path.join(lock, marker), "utf8"),
+    ) as { pid: number };
+    try {
+      process.kill(owner.pid, 0);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ESRCH")
+        await releaseDirectoryLock(lock, marker);
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+}
+
 export async function promoteDirectory(
   staging: string,
   target: string,
   signal?: AbortSignal,
 ): Promise<void> {
   const lock = target + ".lock";
-  const candidate = lock + "-" + randomUUID();
+  const token = randomUUID();
+  const marker = `owner-${token}.json`;
+  const candidate = lock + "-" + token;
   await mkdir(candidate, { recursive: true });
-  await writeFile(
-    path.join(candidate, "owner.json"),
-    JSON.stringify({ pid: process.pid }),
-  );
   const deadline = Date.now() + 60000;
   let acquired = false;
   try {
+    await writeFile(
+      path.join(candidate, marker),
+      JSON.stringify({ pid: process.pid }),
+    );
     while (!acquired) {
       signal?.throwIfAborted();
       try {
@@ -51,19 +115,7 @@ export async function promoteDirectory(
           )
         )
           throw error;
-        try {
-          const owner = JSON.parse(
-            await readFile(path.join(lock, "owner.json"), "utf8"),
-          ) as { pid: number };
-          try {
-            process.kill(owner.pid, 0);
-          } catch (error) {
-            if ((error as NodeJS.ErrnoException).code === "ESRCH")
-              await rm(lock, { recursive: true, force: true });
-          }
-        } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-        }
+        await reapStaleDirectoryLock(lock);
         if (Date.now() > deadline)
           throw new Error(`Timed out acquiring directory lock: ${target}`, {
             cause: error,
@@ -87,7 +139,7 @@ export async function promoteDirectory(
     }
     if (previous) await rm(backup, { recursive: true, force: true });
   } finally {
-    if (acquired) await rm(lock, { recursive: true, force: true });
+    if (acquired) await releaseDirectoryLock(lock, marker);
     else await rm(candidate, { recursive: true, force: true });
   }
 }

@@ -4,7 +4,7 @@ title: Quick start
 order: 1
 ---
 
-Install Node.js 22.12 or newer and the `doc-base` package.
+Install Node.js 22.23.4 or newer and the `doc-base` package.
 
 ```sh
 pnpm add doc-base
@@ -35,7 +35,7 @@ navigation:
 
 ## Package managers and runtime
 
-Install with `pnpm add doc-base` (recommended), `npm install doc-base`, or `yarn add doc-base`. Node.js 22.12 or later is required; CI covers the Node 22 and Node 24 majors. The integration supports Astro `^7.3.8` and Starlight `^0.42.6` and declares both peer ranges.
+Install with `pnpm add doc-base` (recommended), `npm install doc-base`, or `yarn add doc-base`. Node.js 22.23.4 or later is required; CI covers the exact Node 22.23.4 minimum and Node 24. The integration supports Astro `^7.3.8` and Starlight `^0.42.6` and declares both peer ranges.
 
 For Yarn 2 and later, use this `.yarnrc.yml` setting before installation:
 

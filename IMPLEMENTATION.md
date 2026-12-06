@@ -1,6 +1,6 @@
 # Implementation and release readiness
 
-The v1 library, CLI, schemas, Astro/Starlight renderer, neutral sample, self-hosted documentation, Git hooks, CI matrix, and release workflow are implemented. The repository started empty. The public repository is [miki-open-source/doc-base](https://github.com/miki-open-source/doc-base). The source is published. The [Quality workflow](https://github.com/miki-open-source/doc-base/actions/workflows/ci.yml) checks Linux, macOS, and Windows on Node 22 and 24, plus packed consumers and browser tests. Registry publication and repository/npm protections remain external release requirements below.
+The v1 library, CLI, schemas, Astro/Starlight renderer, neutral sample, self-hosted documentation, Git hooks, CI matrix, and release workflow are implemented. The repository started empty. The public repository is [miki-open-source/doc-base](https://github.com/miki-open-source/doc-base). The source is published. The [Quality workflow](https://github.com/miki-open-source/doc-base/actions/workflows/ci.yml) checks Linux, macOS, and Windows on Node 22.23.4 and 24, plus packed consumers and browser tests. Registry publication and repository/npm protections remain external release requirements below.
 
 ## Automated acceptance evidence
 
@@ -15,7 +15,7 @@ The v1 library, CLI, schemas, Astro/Starlight renderer, neutral sample, self-hos
 | Development                                                                                                                                                                        | `pnpm run test:dev`: source watching, multiple projections, stale-output preservation/status, and SIGINT; `TEST_DEV_BROWSER=1` additionally verifies the visible error banner and browser recovery                                         |
 | Dependency and license policy                                                                                                                                                      | Production `pnpm audit --prod --audit-level=high`; `pnpm run audit:licenses`; the moderate selector-parser advisory is triaged in SECURITY.md                                                                                              |
 
-The repository uses pnpm 12.11.2 with a frozen workspace lockfile in CI. Use Node.js 22.12+ for the library and a current Node 22 or 24 release for repository tooling; `.nvmrc` selects 24. Astro and Starlight compatibility is declared in package peers and checked by doctor. TypeScript 6 is selected because the ESLint TypeScript tooling’s supported range does not yet include TypeScript 7.
+The repository uses pnpm 12.11.2 with a frozen workspace lockfile in CI. Use Node.js 22.23.4+ for the library and a current Node 22 or 24 release for repository tooling; `.nvmrc` selects 24. Astro and Starlight compatibility is declared in package peers and checked by doctor. TypeScript 6 is selected because the ESLint TypeScript tooling’s supported range does not yet include TypeScript 7.
 
 ## Supported installation layout
 

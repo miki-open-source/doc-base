@@ -1,6 +1,6 @@
 # Contributing
 
-Use a current Node 22 or 24 release and pnpm 12.11.2 (pinned in `package.json`). Run `pnpm install --frozen-lockfile`, `pnpm run build`, and `pnpm run check`. Installation configures the pre-commit hook. Do not bypass failing checks. Keep tests focused on observable behavior, using GIVEN/WHEN/THEN for scenarios with multiple phases.
+Use Node 22.23.4 or newer in the Node 22 line, or a current Node 24 release and pnpm 12.11.2 (pinned in `package.json`). Run `pnpm install --frozen-lockfile`, `pnpm run build`, and `pnpm run check`. Installation configures the pre-commit hook. Do not bypass failing checks. Keep tests focused on observable behavior, using GIVEN/WHEN/THEN for scenarios with multiple phases.
 
 The package boundaries are schema, sources, core, extension-api, starlight, and CLI. Core must not exit the process or own UI; the rendering package must not fetch Git sources. Public imports must use package exports.
 

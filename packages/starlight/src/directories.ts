@@ -109,10 +109,12 @@ export async function promoteDirectory(
         await rename(candidate, lock);
         acquired = true;
       } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        // Windows reports EPERM when renaming onto an existing directory.
         if (
-          !["EEXIST", "ENOTEMPTY"].includes(
-            (error as NodeJS.ErrnoException).code ?? "",
-          )
+          code !== "EEXIST" &&
+          code !== "ENOTEMPTY" &&
+          !(process.platform === "win32" && code === "EPERM")
         )
           throw error;
         await reapStaleDirectoryLock(lock);

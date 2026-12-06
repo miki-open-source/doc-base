@@ -314,10 +314,15 @@ export async function main(
     }
     if (command === "doctor") {
       const loaded = await loadConfig(cwd, options);
-      const [major, minor] = process.versions.node.split(".").map(Number);
-      if (major < 22 || (major === 22 && minor < 12))
+      const [major, minor, patch] = process.versions.node
+        .split(".")
+        .map(Number);
+      if (
+        major < 22 ||
+        (major === 22 && (minor < 23 || (minor === 23 && patch < 4)))
+      )
         throw new DocBaseError(2, [
-          diagnostic("DBC003", "Node.js 22.12 or later is required"),
+          diagnostic("DBC003", "Node.js 22.23.4 or later is required"),
         ]);
       const extensions = await inspectExtensions(
         loaded.config,

@@ -2,6 +2,8 @@
 
 ## 1.0.0 — Unreleased
 
+- Require Node.js 22.23.4 for installs and test the exact minimum with strict engine checks in CI.
+
 - Development navigation forwards live-update WebSockets through the public server and closes them during rebuilds and shutdown.
 - Sidebar links apply site and audience URL prefixes exactly once.
 - The locked undici dependency is updated to 8.12.3 to resolve high-severity audit findings.
